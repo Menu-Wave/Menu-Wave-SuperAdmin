@@ -9,55 +9,48 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RepublicDataRouteImport } from './routes/republic-data'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GamingPreviewRouteImport } from './routes/gaming-preview'
 
-const RepublicDataRoute = RepublicDataRouteImport.update({
-  id: '/republic-data',
-  path: '/republic-data',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamingPreviewRoute = GamingPreviewRouteImport.update({
+  id: '/gaming-preview',
+  path: '/gaming-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/republic-data': typeof RepublicDataRoute
+  '/gaming-preview': typeof GamingPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/republic-data': typeof RepublicDataRoute
+  '/gaming-preview': typeof GamingPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/republic-data': typeof RepublicDataRoute
+  '/gaming-preview': typeof GamingPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/republic-data'
+  fullPaths: '/' | '/gaming-preview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/republic-data'
-  id: '__root__' | '/' | '/republic-data'
+  to: '/' | '/gaming-preview'
+  id: '__root__' | '/' | '/gaming-preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  RepublicDataRoute: typeof RepublicDataRoute
+  GamingPreviewRoute: typeof GamingPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/republic-data': {
-      id: '/republic-data'
-      path: '/republic-data'
-      fullPath: '/republic-data'
-      preLoaderRoute: typeof RepublicDataRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -65,13 +58,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gaming-preview': {
+      id: '/gaming-preview'
+      path: '/gaming-preview'
+      fullPath: '/gaming-preview'
+      preLoaderRoute: typeof GamingPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  RepublicDataRoute: RepublicDataRoute,
+  GamingPreviewRoute: GamingPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
